@@ -750,5 +750,6 @@ def api_similar(item_id):
 
 if __name__ == '__main__':
     database.init_db()
-    print("FindIt@Bennett running at http://127.0.0.1:5050")
-    app.run(host='0.0.0.0', port=5050, debug=True)
+    port = int(os.environ.get('PORT', 5050))
+    print(f"FindIt@Bennett running at http://127.0.0.1:{port}")
+    app.run(host='0.0.0.0', port=port, debug=True)
