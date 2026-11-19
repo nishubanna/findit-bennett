@@ -1,0 +1,20 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# SQLite Database (auto-generated on app startup by database.py)
+*.db
+*.sqlite3
+
+# Uploaded media (keep folder via .gitkeep)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Environments & OS files
+.DS_Store
+.env
+venv/
+env/
+.vscode/
+.idea/

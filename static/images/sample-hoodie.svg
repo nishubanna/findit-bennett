@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="hoodieGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dbeafe" /><stop offset="100%" stop-color="#93c5fd" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.15" />
+    </filter>
+  </defs>
+  <!-- Background Canvas -->
+  <rect width="600" height="450" fill="url(#hoodieGrad)" />
+  <rect x="30" y="30" width="540" height="390" rx="24" fill="#ffffff" fill-opacity="0.9" filter="url(#shadow)" />
+  
+  <!-- Grid Accent Pattern -->
+  <circle cx="80" cy="80" r="120" fill="#0284c7" fill-opacity="0.04" />
+  <circle cx="520" cy="380" r="160" fill="#0284c7" fill-opacity="0.04" />
+  
+  <!-- Campus Watermark -->
+  <text x="530" y="70" font-family="system-ui, sans-serif" font-weight="700" font-size="12" fill="#94a3b8" text-anchor="end" letter-spacing="1.5">BENNETT UNIVERSITY</text>
+  
+  <!-- Category Badge -->
+  <rect x="70" y="60" width="130" height="32" rx="16" fill="#4f46e5" fill-opacity="0.15" />
+  <text x="135" y="81" font-family="system-ui, sans-serif" font-weight="700" font-size="13" fill="#4f46e5" text-anchor="middle">CLOTHING</text>
+
+  <!-- Illustration Centerpiece -->
+  <g transform="translate(180, 110)">
+    
+<!-- Hoodie Shape -->
+<path d="M 80 40 Q 120 20 160 40 L 205 90 L 175 110 L 160 90 L 160 210 L 80 210 L 80 90 L 65 110 L 35 90 Z" fill="#1e3a8a" stroke="#172554" stroke-width="3" />
+<!-- Hood Drawstring -->
+<path d="M 110 50 Q 110 90 105 100" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+<path d="M 130 50 Q 130 90 135 100" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+<!-- BU Logo on chest -->
+<rect x="100" y="95" width="40" height="35" rx="6" fill="#ffffff" />
+<text x="120" y="118" font-family="sans-serif" font-weight="900" font-size="16" fill="#1e3a8a" text-anchor="middle">BU</text>
+<!-- Kangaroo Pocket -->
+<path d="M 90 150 L 150 150 L 140 190 L 100 190 Z" fill="#1e40af" />
+
+  </g>
+  
+  <!-- Title / Product Caption -->
+  <text x="300" y="380" font-family="system-ui, sans-serif" font-weight="800" font-size="20" fill="#0f172a" text-anchor="middle">Bennett Varsity Hoodie</text>
+  <text x="300" y="405" font-family="system-ui, sans-serif" font-weight="500" font-size="13" fill="#64748b" text-anchor="middle">Official Bennett Smart Campus Registry Asset</text>
+</svg>

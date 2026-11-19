@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard | FindIt@Bennett{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2.5rem 1.25rem;">
+  <!-- User Profile Banner -->
+  <div style="background: linear-gradient(135deg, var(--navy-primary), var(--navy-light)); color:#ffffff; border-radius:var(--radius-lg); padding:2rem 2.5rem; margin-bottom:2.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.5rem; box-shadow:var(--shadow-lg);">
+    <div>
+      <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">
+        <h1 style="font-size:1.85rem; font-weight:800;">Welcome, {{ current_user.name }}!</h1>
+        <span class="badge" style="background:#38bdf8; color:#0b1e42; font-weight:800;">{{ current_user.role.upper() }}</span>
+      </div>
+      <p style="color:#cbd5e1; font-size:0.95rem;">
+        {{ current_user.department or 'Bennett University Community Member' }} &bull; Roll: {{ current_user.roll_number or 'N/A' }} &bull; ✉️ {{ current_user.email }}
+      </p>
+    </div>
+
+    <div style="display:flex; gap:0.75rem;">
+      <a href="{{ url_for('report_lost') }}" class="btn btn-report-lost btn-sm">🚨 Report Lost</a>
+      <a href="{{ url_for('report_found') }}" class="btn btn-report-found btn-sm">🎁 Report Found</a>
+      {% if current_user.role == 'admin' %}
+        <a href="{{ url_for('admin_panel') }}" class="btn btn-secondary btn-sm" style="font-weight:700;">🛡️ Admin Center</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Summary Statistics Row -->
+  <div class="dashboard-grid">
+    <div class="dash-stat">
+      <div style="font-size:0.85rem; color:#64748b; font-weight:700; text-transform:uppercase;">My Lost Reports</div>
+      <div style="font-size:2rem; font-weight:800; color:#ef4444; margin-top:0.25rem;">{{ my_lost|length }}</div>
+    </div>
+    <div class="dash-stat">
+      <div style="font-size:0.85rem; color:#64748b; font-weight:700; text-transform:uppercase;">My Found Reports</div>
+      <div style="font-size:2rem; font-weight:800; color:#0284c7; margin-top:0.25rem;">{{ my_found|length }}</div>
+    </div>
+    <div class="dash-stat">
+      <div style="font-size:0.85rem; color:#64748b; font-weight:700; text-transform:uppercase;">My Claim Requests</div>
+      <div style="font-size:2rem; font-weight:800; color:#f59e0b; margin-top:0.25rem;">{{ my_claims|length }}</div>
+    </div>
+    <div class="dash-stat">
+      <div style="font-size:0.85rem; color:#64748b; font-weight:700; text-transform:uppercase;">Incoming Claims on My Finds</div>
+      <div style="font-size:2rem; font-weight:800; color:#10b981; margin-top:0.25rem;">{{ incoming_claims|length }}</div>
+    </div>
+  </div>
+
+  <!-- Section 1: My Lost Reports -->
+  <div style="margin-bottom:3rem;">
+    <div class="section-header">
+      <div>
+        <h2 style="font-size:1.45rem; font-weight:800; color:var(--navy-primary);">
+          🚨 My Reported Lost Items
+        </h2>
+        <p style="font-size:0.88rem; color:var(--text-muted);">Items you reported as missing on campus</p>
+      </div>
+    </div>
+
+    {% if my_lost %}
+      <div style="overflow-x:auto;">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Last Seen Location</th>
+              <th>Date Lost</th>
+              <th>Current Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in my_lost %}
+              <tr>
+                <td>
+                  <div style="display:flex; align-items:center; gap:0.75rem;">
+                    <img src="{{ item.image_url }}" alt="" style="width:40px; height:40px; border-radius:6px; object-fit:cover;">
+                    <div>
+                      <strong style="color:var(--navy-primary);">{{ item.title }}</strong>
+                      <div style="font-size:0.78rem; color:#64748b;">ID #{{ item.id }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-category">{{ item.category }}</span></td>
+                <td>📍 {{ item.location }}</td>
+                <td>{{ item.date_lost_found }}</td>
+                <td>
+                  <span class="badge badge-status-{{ item.status }}">{{ item.status }}</span>
+                </td>
+                <td>
+                  <div style="display:flex; gap:0.5rem; align-items:center;">
+                    <a href="{{ url_for('item_detail', item_id=item.id) }}" class="btn btn-secondary btn-sm">View</a>
+                    {% if item.status != 'returned' %}
+                      <form action="{{ url_for('update_item_status', item_id=item.id) }}" method="POST">
+                        <input type="hidden" name="status" value="returned">
+                        <button type="submit" class="btn btn-sm" style="background:#dcfce7; color:#15803d; border:1px solid #86efac;">
+                          ✓ Mark Found
+                        </button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div style="background:#ffffff; border:1px dashed #cbd5e1; border-radius:var(--radius-md); padding:2rem; text-align:center; color:#64748b;">
+        You haven't reported any lost items. Lost something? <a href="{{ url_for('report_lost') }}" style="font-weight:700;">Report Lost Item &rarr;</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Section 2: My Found Reports -->
+  <div style="margin-bottom:3rem;">
+    <div class="section-header">
+      <div>
+        <h2 style="font-size:1.45rem; font-weight:800; color:var(--navy-primary);">
+          🎁 Items I Found &amp; Safeguarded
+        </h2>
+        <p style="font-size:0.88rem; color:var(--text-muted);">Belongings you picked up and reported for campus recovery</p>
+      </div>
+    </div>
+
+    {% if my_found %}
+      <div style="overflow-x:auto;">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Found Location</th>
+              <th>Date Found</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in my_found %}
+              <tr>
+                <td>
+                  <div style="display:flex; align-items:center; gap:0.75rem;">
+                    <img src="{{ item.image_url }}" alt="" style="width:40px; height:40px; border-radius:6px; object-fit:cover;">
+                    <div>
+                      <strong style="color:var(--navy-primary);">{{ item.title }}</strong>
+                      <div style="font-size:0.78rem; color:#64748b;">ID #{{ item.id }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-category">{{ item.category }}</span></td>
+                <td>📍 {{ item.location }}</td>
+                <td>{{ item.date_lost_found }}</td>
+                <td>
+                  <span class="badge badge-status-{{ item.status }}">{{ item.status }}</span>
+                </td>
+                <td>
+                  <div style="display:flex; gap:0.5rem; align-items:center;">
+                    <a href="{{ url_for('item_detail', item_id=item.id) }}" class="btn btn-secondary btn-sm">View</a>
+                    {% if item.status != 'returned' %}
+                      <form action="{{ url_for('update_item_status', item_id=item.id) }}" method="POST">
+                        <input type="hidden" name="status" value="returned">
+                        <button type="submit" class="btn btn-sm" style="background:#dcfce7; color:#15803d; border:1px solid #86efac;">
+                          ✓ Mark Returned
+                        </button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div style="background:#ffffff; border:1px dashed #cbd5e1; border-radius:var(--radius-md); padding:2rem; text-align:center; color:#64748b;">
+        You haven't reported any found items. Found someone's gear? <a href="{{ url_for('report_found') }}" style="font-weight:700;">Report Found Item &rarr;</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Section 3: My Claims Tracking -->
+  <div>
+    <div class="section-header">
+      <div>
+        <h2 style="font-size:1.45rem; font-weight:800; color:var(--navy-primary);">
+          📋 My Ownership Claim Requests
+        </h2>
+        <p style="font-size:0.88rem; color:var(--text-muted);">Track security review and handover approval status</p>
+      </div>
+    </div>
+
+    {% if my_claims %}
+      <div style="overflow-x:auto;">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>Claimed Item</th>
+              <th>Submitted Proof</th>
+              <th>Submission Date</th>
+              <th>Review Status</th>
+              <th>Security / Admin Notes</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for claim in my_claims %}
+              <tr>
+                <td>
+                  <strong>{{ claim.item_title }}</strong>
+                  <div style="font-size:0.8rem; color:#64748b;">📍 {{ claim.item_location }}</div>
+                </td>
+                <td style="max-width:280px; font-size:0.85rem; color:#475569;">
+                  {{ claim.proof_description }}
+                </td>
+                <td>{{ claim.created_at[:10] }}</td>
+                <td>
+                  {% if claim.status == 'pending' %}
+                    <span class="badge" style="background:#fef3c7; color:#92400e;">⏳ PENDING REVIEW</span>
+                  {% elif claim.status == 'approved' %}
+                    <span class="badge" style="background:#dbeafe; color:#1e40af;">✓ APPROVED FOR HANDOVER</span>
+                  {% elif claim.status == 'completed' %}
+                    <span class="badge" style="background:#dcfce7; color:#15803d;">🎉 RETURNED</span>
+                  {% else %}
+                    <span class="badge" style="background:#fee2e2; color:#991b1b;">REJECTED</span>
+                  {% endif %}
+                </td>
+                <td style="font-size:0.85rem; color:#64748b;">
+                  {{ claim.admin_notes or 'Review in progress by Campus Security & Proctor Office.' }}
+                </td>
+                <td>
+                  <a href="{{ url_for('item_detail', item_id=claim.item_id) }}" class="btn btn-secondary btn-sm">View Item</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div style="background:#ffffff; border:1px dashed #cbd5e1; border-radius:var(--radius-md); padding:2rem; text-align:center; color:#64748b;">
+        You haven't submitted any ownership claims yet. See an item that belongs to you? Browse <a href="{{ url_for('browse_items', type='found') }}" style="font-weight:700;">Found Items &rarr;</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

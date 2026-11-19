@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Report Lost Item | FindIt@Bennett{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="form-container">
+    <div class="form-header">
+      <span class="badge badge-lost" style="font-size:0.85rem; padding:0.4rem 1rem; margin-bottom:0.75rem;">
+        🚨 Lost Property Report
+      </span>
+      <h1>Report a Missing Item</h1>
+      <p>
+        Fill in the details below. Our system will notify campus security and look for matching found listings automatically.
+      </p>
+    </div>
+
+    <form action="{{ url_for('report_lost') }}" method="POST" enctype="multipart/form-data" id="reportLostForm">
+      
+      <!-- 1. Product Details -->
+      <h3 style="font-size:1.15rem; font-weight:800; color:var(--navy-primary); margin-bottom:1rem; border-bottom:1.5px solid #f1f5f9; padding-bottom:0.5rem;">
+        1. Item Information
+      </h3>
+
+      <div class="form-group">
+        <label class="form-label" for="title">Product / Item Name <span class="req">*</span></label>
+        <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Dell 65W Laptop Charger, Black Wildcraft Backpack, boAt Earbuds" required value="{{ form_data.get('title', '') }}">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="category">Category <span class="req">*</span></label>
+          <select id="category" name="category" class="form-control" required>
+            <option value="" disabled selected>Select category...</option>
+            {% for cat in CATEGORIES %}
+              <option value="{{ cat }}" {% if form_data.get('category') == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="location">Last-Seen Campus Location <span class="req">*</span></label>
+          <select id="location" name="location" class="form-control" required>
+            <option value="" disabled selected>Select campus location...</option>
+            {% for loc in CAMPUS_LOCATIONS %}
+              <option value="{{ loc }}" {% if form_data.get('location') == loc %}selected{% endif %}>{{ loc }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="description">Detailed Description <span class="req">*</span></label>
+        <textarea id="description" name="description" class="form-control" rows="3" placeholder="Describe color, brand, model, size, contents inside, stickers or identifying tags..." required>{{ form_data.get('description', '') }}</textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="date_lost_found">Date When Lost <span class="req">*</span></label>
+          <input type="date" id="date_lost_found" name="date_lost_found" class="form-control" required value="{{ form_data.get('date_lost_found', '') }}">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="time_lost_found">Approximate Time</label>
+          <input type="time" id="time_lost_found" name="time_lost_found" class="form-control" value="{{ form_data.get('time_lost_found', '') }}">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="identifying_info">Secret Identifying Marks / Verification Info</label>
+        <input type="text" id="identifying_info" name="identifying_info" class="form-control" placeholder="e.g. Serial number, specific sticker, engraving, phone lock wallpaper (used to verify claim)" value="{{ form_data.get('identifying_info', '') }}">
+        <small style="color:#64748b; font-size:0.8rem;">This helps verify that anyone contacting you is referring to your genuine item.</small>
+      </div>
+
+      <!-- 2. Dual Photo Upload: Camera & Gallery (Strict Requirement 4) -->
+      <h3 style="font-size:1.15rem; font-weight:800; color:var(--navy-primary); margin:2rem 0 1rem; border-bottom:1.5px solid #f1f5f9; padding-bottom:0.5rem;">
+        2. Product Photograph
+      </h3>
+
+      <div class="photo-uploader-box" id="photoUploaderBox">
+        <div style="font-size:2.5rem; margin-bottom:0.5rem;">📷</div>
+        <h4 style="font-size:1.05rem; font-weight:700; color:var(--navy-primary); margin-bottom:0.35rem;">
+          Add a Photo of Your Item
+        </h4>
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:1.25rem;">
+          Upload a similar photo from your gallery or take a picture right now.
+        </p>
+
+        <!-- The Two Mandatory Buttons -->
+        <div class="uploader-options">
+          <button type="button" class="btn-upload-choice" id="btnTakePhoto">
+            <span>📸</span> <strong>Take Photo</strong> (Camera)
+          </button>
+          <button type="button" class="btn-upload-choice" id="btnChooseGallery">
+            <span>📁</span> <strong>Choose from Gallery</strong>
+          </button>
+        </div>
+
+        <!-- Hidden Native Inputs -->
+        <input type="file" id="photoFileInput" name="photo" accept="image/*" style="display:none;">
+        <input type="hidden" id="photo_base64" name="photo_base64">
+
+        <!-- Live Preview Box -->
+        <div class="image-preview-container" id="imagePreviewBox">
+          <img id="imagePreviewImg" src="" alt="Selected Photo Preview">
+          <button type="button" class="btn-remove-preview" id="btnRemovePreview" title="Remove Photo">&times;</button>
+        </div>
+      </div>
+
+      <!-- 3. Contact & User Information -->
+      <h3 style="font-size:1.15rem; font-weight:800; color:var(--navy-primary); margin:2rem 0 1rem; border-bottom:1.5px solid #f1f5f9; padding-bottom:0.5rem;">
+        3. Reporter Contact Details
+      </h3>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="reporter_name">Your Full Name <span class="req">*</span></label>
+          <input type="text" id="reporter_name" name="reporter_name" class="form-control" required value="{{ current_user.name if current_user else form_data.get('reporter_name', '') }}">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reporter_email">University Email Address <span class="req">*</span></label>
+          <input type="email" id="reporter_email" name="reporter_email" class="form-control" placeholder="name@bennett.edu.in" required value="{{ current_user.email if current_user else form_data.get('reporter_email', '') }}">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="reporter_phone">Contact Phone Number <span class="req">*</span></label>
+        <input type="tel" id="reporter_phone" name="reporter_phone" class="form-control" placeholder="10-digit mobile number" required value="{{ current_user.phone if current_user else form_data.get('reporter_phone', '') }}">
+        <small style="color:#64748b; font-size:0.8rem;">🔒 Protected: Your phone number is only shared with verified university users.</small>
+      </div>
+
+      <div style="margin-top:2.5rem; text-align:center;">
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">
+          🚨 Submit Lost Item Report
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Live Camera Modal Component -->
+<div class="camera-modal" id="cameraModal">
+  <div class="camera-card">
+    <div class="camera-header">
+      <h3 style="font-size:1.1rem; font-weight:700;">Take Item Photo</h3>
+      <button type="button" id="btnCloseCamera" style="background:none; border:none; color:#fff; font-size:1.5rem; cursor:pointer;">&times;</button>
+    </div>
+    
+    <div class="camera-viewfinder">
+      <video id="cameraVideo" playsinline autoplay muted></video>
+      <canvas id="cameraCanvas" style="display:none;"></canvas>
+    </div>
+
+    <div id="cameraErrorMsg" style="display:none; color:#dc2626; padding:0.75rem; font-size:0.85rem; background:#fef2f2; text-align:center;"></div>
+
+    <div class="camera-actions">
+      <button type="button" class="btn btn-accent btn-lg" id="btnCaptureSnapshot">
+        📸 Capture Snapshot
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Campus Listings | FindIt@Bennett{% endblock %}
+
+{% block content %}
+<div style="background: #ffffff; border-bottom: 1px solid var(--border-light); padding: 2rem 0;">
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem;">
+      <div>
+        <h1 style="font-size: 2.1rem; font-weight: 800; color: var(--navy-primary); margin-bottom: 0.25rem;">
+          Campus Lost &amp; Found Registry
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">
+          Showing <strong style="color:var(--navy-primary);">{{ total_found }}</strong> verified Bennett University listings
+        </p>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div style="display:flex; gap:0.75rem;">
+        <a href="{{ url_for('report_lost') }}" class="btn btn-secondary btn-sm" style="color:#b91c1c; border-color:#fca5a5;">
+          <span>🚨</span> Report Lost
+        </a>
+        <a href="{{ url_for('report_found') }}" class="btn btn-accent btn-sm">
+          <span>🎁</span> Report Found
+        </a>
+      </div>
+    </div>
+
+    <!-- Comprehensive Filter Bar -->
+    <form action="{{ url_for('browse_items') }}" method="GET" style="margin-top: 1.75rem;">
+      <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 0.75rem; align-items: center;">
+        
+        <!-- Keyword Search -->
+        <input type="text" name="q" value="{{ query }}" placeholder="Search by title, keywords or details..." class="form-control" style="margin:0;">
+
+        <!-- Type Filter -->
+        <select name="type" class="form-control" style="margin:0;">
+          <option value="all" {% if item_type == 'all' %}selected{% endif %}>All Types (Lost &amp; Found)</option>
+          <option value="lost" {% if item_type == 'lost' %}selected{% endif %}>🚨 Lost Items Only</option>
+          <option value="found" {% if item_type == 'found' %}selected{% endif %}>🎁 Found Items Only</option>
+        </select>
+
+        <!-- Category Filter -->
+        <select name="category" class="form-control" style="margin:0;">
+          <option value="all" {% if selected_category == 'all' %}selected{% endif %}>All Categories</option>
+          {% for cat in CATEGORIES %}
+            <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+
+        <!-- Campus Location Filter -->
+        <select name="location" class="form-control" style="margin:0;">
+          <option value="all" {% if selected_location == 'all' %}selected{% endif %}>All Campus Locations</option>
+          {% for loc in CAMPUS_LOCATIONS %}
+            <option value="{{ loc }}" {% if selected_location == loc %}selected{% endif %}>{{ loc }}</option>
+          {% endfor %}
+        </select>
+
+        <button type="submit" class="btn btn-primary" style="padding: 0.75rem 1.4rem;">
+          Filter
+        </button>
+      </div>
+
+      <!-- Secondary Filters Row (Date, Status, Sort) -->
+      <div style="display:flex; gap:1.5rem; margin-top:1rem; align-items:center; flex-wrap:wrap; font-size:0.88rem; color:#64748b;">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span>Status:</span>
+          <select name="status" onchange="this.form.submit()" class="form-control" style="padding:0.3rem 0.6rem; font-size:0.85rem; width:auto; margin:0;">
+            <option value="all" {% if selected_status == 'all' %}selected{% endif %}>All Statuses</option>
+            <option value="active" {% if selected_status == 'active' %}selected{% endif %}>Active Only</option>
+            <option value="claimed" {% if selected_status == 'claimed' %}selected{% endif %}>Claimed</option>
+            <option value="returned" {% if selected_status == 'returned' %}selected{% endif %}>Returned</option>
+          </select>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span>Date:</span>
+          <select name="date" onchange="this.form.submit()" class="form-control" style="padding:0.3rem 0.6rem; font-size:0.85rem; width:auto; margin:0;">
+            <option value="all" {% if selected_date == 'all' %}selected{% endif %}>All Time</option>
+            <option value="today" {% if selected_date == 'today' %}selected{% endif %}>Today</option>
+            <option value="week" {% if selected_date == 'week' %}selected{% endif %}>Past 7 Days</option>
+            <option value="month" {% if selected_date == 'month' %}selected{% endif %}>Past 30 Days</option>
+          </select>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span>Sort By:</span>
+          <select name="sort" onchange="this.form.submit()" class="form-control" style="padding:0.3rem 0.6rem; font-size:0.85rem; width:auto; margin:0;">
+            <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest First</option>
+            <option value="oldest" {% if selected_sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+          </select>
+        </div>
+
+        {% if query or item_type != 'all' or selected_category != 'all' or selected_location != 'all' or selected_status != 'all' or selected_date != 'all' %}
+          <a href="{{ url_for('browse_items') }}" style="color:#ef4444; font-weight:600; text-decoration:underline;">
+            Reset All Filters
+          </a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="container" style="padding: 2.5rem 1.25rem;">
+  {% if items %}
+    <div class="items-grid">
+      {% for item in items %}
+        <div class="product-card">
+          <div class="card-image-box">
+            <img src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy">
+            <div class="card-badges">
+              {% if item.type == 'lost' %}
+                <span class="badge badge-lost">LOST</span>
+              {% else %}
+                <span class="badge badge-found">FOUND</span>
+              {% endif %}
+              <span class="badge badge-status-{{ item.status }}">{{ item.status }}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <span class="card-category">{{ item.category }}</span>
+            <h3 class="card-title">{{ item.title }}</h3>
+            <p class="card-desc">{{ item.description }}</p>
+
+            <div class="card-meta">
+              <div class="card-meta-item">
+                <span>📍</span>
+                <span>{{ item.location }}</span>
+              </div>
+              <div class="card-meta-item">
+                <span>📅</span>
+                <span>{{ item.type.capitalize() }} on {{ item.date_lost_found }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="{{ url_for('item_detail', item_id=item.id) }}" class="btn {% if item.type == 'found' %}btn-accent{% else %}btn-secondary{% endif %} btn-sm">
+              View Details &rarr;
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <!-- Exact requirement 7: Empty state message -->
+    <div style="background:#ffffff; border-radius:var(--radius-lg); border:1px solid var(--border-light); padding:4.5rem 2rem; text-align:center; max-width:640px; margin:2rem auto; box-shadow:var(--shadow-sm);">
+      <div style="font-size:3.5rem; margin-bottom:1rem;">🔎</div>
+      <h3 style="font-size:1.45rem; font-weight:800; color:var(--navy-primary); margin-bottom:0.75rem;">
+        No matching items found. You can submit a new report.
+      </h3>
+      <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:2rem; line-height:1.6;">
+        No listings match your current search filters. Check back soon or submit a new report to notify the Bennett campus community.
+      </p>
+      <div style="display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;">
+        <a href="{{ url_for('report_lost') }}" class="btn btn-report-lost">
+          🚨 Submit Lost Report
+        </a>
+        <a href="{{ url_for('report_found') }}" class="btn btn-report-found">
+          🎁 Submit Found Report
+        </a>
+        <a href="{{ url_for('browse_items') }}" class="btn btn-secondary">
+          Reset Search
+        </a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

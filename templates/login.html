@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Bennett Campus Login | FindIt@Bennett{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 3.5rem 1.25rem;">
+  <div style="max-width: 480px; margin: 0 auto; background: #ffffff; border-radius: var(--radius-lg); border: 1px solid var(--border-light); padding: 2.5rem; box-shadow: var(--shadow-lg);">
+    
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="FindIt@Bennett" style="height: 48px; margin: 0 auto 1rem;">
+      <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--navy-primary); margin-bottom: 0.35rem;">
+        Campus Portal Login
+      </h1>
+      <p style="font-size: 0.9rem; color: var(--text-muted);">
+        Access your Bennett University lost &amp; found account
+      </p>
+    </div>
+
+    <!-- Quick 1-Click Demo Login Bar (Great for BU100/TREP presentations) -->
+    <div style="background: var(--blue-ice); border: 1px dashed #bae6fd; border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.75rem; text-align: center;">
+      <div style="font-size: 0.82rem; font-weight: 700; color: #0369a1; margin-bottom: 0.5rem; text-transform: uppercase;">
+        ⚡ Instant Demo Access (1-Click Fill)
+      </div>
+      <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+        <button type="button" class="btn btn-secondary btn-sm" data-demo-role="admin" style="font-size: 0.78rem; padding: 0.35rem 0.65rem;">
+          🛡️ Admin (Security)
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" data-demo-role="student" style="font-size: 0.78rem; padding: 0.35rem 0.65rem;">
+          🎓 Student (Aarav)
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" data-demo-role="faculty" style="font-size: 0.78rem; padding: 0.35rem 0.65rem;">
+          👩‍🏫 Faculty (Dr. Priya)
+        </button>
+      </div>
+    </div>
+
+    <form action="{{ url_for('login_page', next=request.args.get('next')) }}" method="POST">
+      <div class="form-group">
+        <label class="form-label" for="loginEmail">Bennett University Email</label>
+        <input type="email" id="loginEmail" name="email" class="form-control" placeholder="your.name@bennett.edu.in" required autofocus>
+      </div>
+
+      <div class="form-group">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+          <label class="form-label" for="loginPassword" style="margin: 0;">Password</label>
+        </div>
+        <input type="password" id="loginPassword" name="password" class="form-control" placeholder="••••••••" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 1rem;">
+        Sign In to FindIt@Bennett
+      </button>
+    </form>
+
+    <div style="margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid #f1f5f9; text-align: center; font-size: 0.9rem; color: #64748b;">
+      Don't have an account yet? 
+      <a href="{{ url_for('register_page') }}" style="font-weight: 700; color: var(--blue-accent);">Create Account &rarr;</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

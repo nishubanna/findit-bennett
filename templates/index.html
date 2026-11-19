@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block title %}FindIt@Bennett – Smart Campus Lost & Found System | Bennett University{% endblock %}
+
+{% block content %}
+<!-- 1. Hero Section -->
+<section class="hero-section">
+  <div class="hero-pattern"></div>
+  <div class="container hero-content">
+    <div class="campus-pill">
+      <span>🏛️</span> Official Bennett University Campus Lost &amp; Found Network
+    </div>
+
+    <h1 class="hero-title">
+      Lost Something on Campus?<br>
+      <span>Let's Find It!</span>
+    </h1>
+
+    <p class="hero-subtitle">
+      A centralised, secure digital platform for Bennett University students, faculty, and campus security. Report missing belongings, register found items, and safely coordinate returns across Greater Noida campus.
+    </p>
+
+    <!-- Prominent Search Bar -->
+    <form action="{{ url_for('browse_items') }}" method="GET" class="hero-search-box">
+      <span style="font-size: 1.25rem; margin-left: 0.5rem; color: #94a3b8;">🔍</span>
+      <input type="text" name="q" placeholder="Search by item name, model, color, or campus location (e.g. Dell charger, Library, ID Card)..." autocomplete="off" required>
+      <button type="submit" class="btn btn-accent">Search Campus</button>
+    </form>
+
+    <!-- Two Main Action Buttons -->
+    <div class="hero-actions">
+      <a href="{{ url_for('report_lost') }}" class="btn btn-lg btn-report-lost">
+        <span>🚨</span> Report Lost Item
+      </a>
+      <a href="{{ url_for('report_found') }}" class="btn btn-lg btn-report-found">
+        <span>🎁</span> Report Found Item
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Statistics Section -->
+<section class="stats-banner">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#e0f2fe; color:#0369a1;">📋</div>
+        <div class="stat-number">{{ stats.total_listings }}</div>
+        <div class="stat-label">Total Listings Reported</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#dcfce7; color:#15803d;">🔍</div>
+        <div class="stat-number">{{ stats.total_found }}</div>
+        <div class="stat-label">Items Found &amp; Safeguarded</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fef3c7; color:#b45309;">🤝</div>
+        <div class="stat-number">{{ stats.total_returned }}</div>
+        <div class="stat-label">Items Successfully Returned</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#ede9fe; color:#6d28d9;">🌱</div>
+        <div class="stat-number">{{ stats.recovery_rate }}%</div>
+        <div class="stat-label">Campus Recovery Rate</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Category Filter Section -->
+<section class="category-section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Explore by Category</h2>
+        <p class="section-subtitle">Quickly filter campus items by product classification</p>
+      </div>
+      <a href="{{ url_for('browse_items') }}" class="btn btn-secondary btn-sm">View All Listings &rarr;</a>
+    </div>
+
+    <div class="category-scroll">
+      {% set cat_icons = {
+        'Electronics': '💻',
+        'Books': '📚',
+        'Bags': '🎒',
+        'Accessories': '⌚',
+        'ID Cards': '🪪',
+        'Clothing': '👕',
+        'Stationery': '✏️',
+        'Others': '📦'
+      } %}
+
+      {% for cat in CATEGORIES %}
+        <a href="{{ url_for('browse_items', category=cat) }}" class="category-card">
+          <div class="category-icon">{{ cat_icons.get(cat, '📦') }}</div>
+          <span class="category-name">{{ cat }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 4. Recently Reported Lost Items Section -->
+<section style="padding: 2.5rem 0 3rem; background: #ffffff; border-top: 1px solid var(--border-light);">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.25rem;">
+          <span class="badge badge-lost">Missing Belongings</span>
+        </div>
+        <h2 class="section-title">Recently Reported Lost Items</h2>
+        <p class="section-subtitle">Help your fellow Bennett University peers recover what they misplaced</p>
+      </div>
+      <a href="{{ url_for('browse_items', type='lost') }}" class="btn btn-secondary btn-sm">Browse All Lost &rarr;</a>
+    </div>
+
+    <div class="items-grid">
+      {% for item in recent_lost %}
+        <div class="product-card">
+          <div class="card-image-box">
+            <img src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy">
+            <div class="card-badges">
+              <span class="badge badge-lost">LOST</span>
+              <span class="badge badge-status-{{ item.status }}">{{ item.status }}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <span class="card-category">{{ item.category }}</span>
+            <h3 class="card-title">{{ item.title }}</h3>
+            <p class="card-desc">{{ item.description }}</p>
+
+            <div class="card-meta">
+              <div class="card-meta-item">
+                <span>📍</span>
+                <span>{{ item.location }}</span>
+              </div>
+              <div class="card-meta-item">
+                <span>📅</span>
+                <span>Lost on {{ item.date_lost_found }} {% if item.time_lost_found %}at {{ item.time_lost_found }}{% endif %}</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="{{ url_for('item_detail', item_id=item.id) }}" class="btn btn-secondary btn-sm">View Details &rarr;</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 5. Recently Reported Found Items Section -->
+<section style="padding: 3rem 0; background: #f8fafc;">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.25rem;">
+          <span class="badge badge-found">Safely Recovered</span>
+        </div>
+        <h2 class="section-title">Recently Reported Found Items</h2>
+        <p class="section-subtitle">Recognise your belongings? Submit a verified claim to retrieve them</p>
+      </div>
+      <a href="{{ url_for('browse_items', type='found') }}" class="btn btn-secondary btn-sm">Browse All Found &rarr;</a>
+    </div>
+
+    <div class="items-grid">
+      {% for item in recent_found %}
+        <div class="product-card">
+          <div class="card-image-box">
+            <img src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy">
+            <div class="card-badges">
+              <span class="badge badge-found">FOUND</span>
+              <span class="badge badge-status-{{ item.status }}">{{ item.status }}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <span class="card-category">{{ item.category }}</span>
+            <h3 class="card-title">{{ item.title }}</h3>
+            <p class="card-desc">{{ item.description }}</p>
+
+            <div class="card-meta">
+              <div class="card-meta-item">
+                <span>📍</span>
+                <span>{{ item.location }}</span>
+              </div>
+              <div class="card-meta-item">
+                <span>📅</span>
+                <span>Found on {{ item.date_lost_found }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="{{ url_for('item_detail', item_id=item.id) }}" class="btn btn-accent btn-sm">View &amp; Claim Item &rarr;</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 6. Bennett Campus Zones Quick Access -->
+<section class="campus-zone-section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Bennett University Campus Hotspots</h2>
+        <p class="section-subtitle">Common recovery zones monitored by Security Gate 1 and Proctor Office</p>
+      </div>
+    </div>
+
+    <div class="zones-grid">
+      <a href="{{ url_for('browse_items', location='Central Library') }}" class="zone-card">
+        <div class="zone-icon">📖</div>
+        <div class="zone-info">
+          <h4>Central Library</h4>
+          <p>Circulation desk &amp; reading rooms</p>
+        </div>
+      </a>
+      <a href="{{ url_for('browse_items', location='Academic Block A') }}" class="zone-card">
+        <div class="zone-icon">🏛️</div>
+        <div class="zone-info">
+          <h4>Academic Block A</h4>
+          <p>Lecture halls &amp; ground atrium</p>
+        </div>
+      </a>
+      <a href="{{ url_for('browse_items', location='Academic Block B') }}" class="zone-card">
+        <div class="zone-icon">💻</div>
+        <div class="zone-info">
+          <h4>Academic Block B</h4>
+          <p>Computing labs &amp; server rooms</p>
+        </div>
+      </a>
+      <a href="{{ url_for('browse_items', location='Cafeteria / Food Court') }}" class="zone-card">
+        <div class="zone-icon">🍔</div>
+        <div class="zone-info">
+          <h4>Cafeteria &amp; Mess</h4>
+          <p>Ground floor seating &amp; Subway</p>
+        </div>
+      </a>
+      <a href="{{ url_for('browse_items', location='Bennett Sports Complex') }}" class="zone-card">
+        <div class="zone-icon">🏸</div>
+        <div class="zone-info">
+          <h4>Sports Complex</h4>
+          <p>Badminton, gym &amp; football turf</p>
+        </div>
+      </a>
+      <a href="{{ url_for('browse_items', location='Main Security Gate 1') }}" class="zone-card">
+        <div class="zone-icon">🛡️</div>
+        <div class="zone-info">
+          <h4>Main Gate 1</h4>
+          <p>Security control room &amp; turnstiles</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 7. SDG Section -->
+<section class="sdg-section">
+  <div class="container">
+    <div style="text-align:center; max-width:700px; margin:0 auto;">
+      <span class="badge" style="background:#dcfce7; color:#15803d;">United Nations Sustainable Development Goals</span>
+      <h2 class="section-title" style="margin-top:0.75rem;">Connecting Campus Life with Global Sustainability</h2>
+      <p style="color:#475569; margin-top:0.5rem; font-size:1.05rem;">
+        FindIt@Bennett directly supports two vital UN Sustainable Development Goals by fostering resource conservation and community trust.
+      </p>
+    </div>
+
+    <div class="sdg-card-container">
+      <!-- SDG 12 -->
+      <div class="sdg-card sdg-12">
+        <span class="sdg-badge-tag">GOAL 12: RESPONSIBLE CONSUMPTION</span>
+        <h3>Responsible Consumption &amp; Production</h3>
+        <p>
+          Students often lose high-value electronics, adapters, scientific calculators, textbooks, and gear. By establishing an automated digital lost &amp; found network, FindIt@Bennett drastically cuts electronic waste and unnecessary replacement purchases, championing circular campus economy and sustainable material reuse.
+        </p>
+        <div style="margin-top:1.25rem;">
+          <a href="{{ url_for('about_sdg') }}" style="font-weight:700; color:#92400e;">Learn more about SDG 12 on campus &rarr;</a>
+        </div>
+      </div>
+
+      <!-- SDG 11 -->
+      <div class="sdg-card sdg-11">
+        <span class="sdg-badge-tag">GOAL 11: SUSTAINABLE COMMUNITIES</span>
+        <h3>Sustainable Cities &amp; Campus Communities</h3>
+        <p>
+          A smart university operates like a micro-city. FindIt@Bennett enhances campus safety, social integrity, and cooperative responsibility across thousands of Bennett University hostelers and day-scholars, ensuring that misplaced items are returned with dignity, verified security, and minimal friction.
+        </p>
+        <div style="margin-top:1.25rem;">
+          <a href="{{ url_for('about_sdg') }}" style="font-weight:700; color:#9a3412;">Explore Campus Safety Protocols &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

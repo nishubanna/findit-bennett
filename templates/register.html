@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account | FindIt@Bennett{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 3.5rem 1.25rem;">
+  <div style="max-width: 580px; margin: 0 auto; background: #ffffff; border-radius: var(--radius-lg); border: 1px solid var(--border-light); padding: 2.5rem; box-shadow: var(--shadow-lg);">
+    
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--navy-primary); margin-bottom: 0.35rem;">
+        Bennett University Registration
+      </h1>
+      <p style="font-size: 0.9rem; color: var(--text-muted);">
+        Join the smart campus network to report, find, and claim lost items
+      </p>
+    </div>
+
+    <form action="{{ url_for('register_page') }}" method="POST">
+      <div class="form-group">
+        <label class="form-label" for="regName">Full Name <span class="req">*</span></label>
+        <input type="text" id="regName" name="name" class="form-control" placeholder="e.g. Ananya Sen" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="regEmail">Bennett University Email <span class="req">*</span></label>
+        <input type="email" id="regEmail" name="email" class="form-control" placeholder="e.g. ananya.sen@bennett.edu.in" required>
+        <small style="color:#64748b; font-size:0.8rem;">Use your official Bennett University student or faculty email address.</small>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="regPhone">Contact Number <span class="req">*</span></label>
+          <input type="tel" id="regPhone" name="phone" class="form-control" placeholder="10-digit mobile" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="regRoll">Roll Number / Employee ID</label>
+          <input type="text" id="regRoll" name="roll_number" class="form-control" placeholder="e.g. E24CSEU0582">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="regRole">Role on Campus <span class="req">*</span></label>
+          <select id="regRole" name="role" class="form-control" required>
+            <option value="student" selected>Student</option>
+            <option value="faculty">Faculty Member</option>
+            <option value="staff">University Staff</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="regDept">School / Department</label>
+          <select id="regDept" name="department" class="form-control">
+            <option value="School of Computer Science & Engineering (SCSET)">SCSET (Computer Science)</option>
+            <option value="School of Management (SOM)">SOM (Management)</option>
+            <option value="School of Media & Liberal Arts">Times School of Media</option>
+            <option value="School of Law (SOL)">School of Law (SOL)</option>
+            <option value="School of Applied Sciences">Applied Sciences</option>
+            <option value="Campus Administration">Campus Administration</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="regPassword">Password <span class="req">*</span></label>
+        <input type="password" id="regPassword" name="password" class="form-control" placeholder="Minimum 6 characters" minlength="6" required>
+      </div>
+
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:var(--radius-sm); padding:0.85rem; font-size:0.82rem; color:#475569; margin-bottom:1.5rem;">
+        🔒 <strong>Data Privacy:</strong> Contact information is never publicly displayed to guest visitors and is strictly regulated under campus safety protocols.
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+        Create Verified Account
+      </button>
+    </form>
+
+    <div style="margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid #f1f5f9; text-align: center; font-size: 0.9rem; color: #64748b;">
+      Already registered? 
+      <a href="{{ url_for('login_page') }}" style="font-weight: 700; color: var(--blue-accent);">Sign In &rarr;</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

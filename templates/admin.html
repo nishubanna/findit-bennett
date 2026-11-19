@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Control Center | FindIt@Bennett{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2.5rem 1.25rem;">
+  <!-- Admin Header -->
+  <div style="background: linear-gradient(135deg, #071329, var(--navy-primary)); color:#ffffff; border-radius:var(--radius-lg); padding:2rem 2.5rem; margin-bottom:2.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.5rem; box-shadow:var(--shadow-xl);">
+    <div>
+      <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">
+        <h1 style="font-size:2rem; font-weight:800;">Campus Security &amp; Admin Panel</h1>
+        <span class="badge" style="background:#fef3c7; color:#92400e; font-weight:800;">RESTRICTED ACCESS</span>
+      </div>
+      <p style="color:#94a3b8; font-size:0.95rem;">
+        Bennett University Central Lost &amp; Found Oversight &bull; Monitor claims, approve handovers, manage users &amp; listings
+      </p>
+    </div>
+
+    <div>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-sm">Switch to User View</a>
+    </div>
+  </div>
+
+  <!-- Admin KPI Counters -->
+  <div class="dashboard-grid">
+    <div class="dash-stat">
+      <div style="font-size:0.85rem; color:#64748b; font-weight:700;">TOTAL REGISTERED USERS</div>
+      <div style="font-size:2.2rem; font-weight:800; color:var(--navy-primary); margin-top:0.25rem;">{{ stats.total_users }}</div>
+      <div style="font-size:0.75rem; color:#10b981;">Students, Faculty &amp; Staff</div>
+    </div>
+    <div class="dash-stat">
+      <div style="font-size:0.85rem; color:#64748b; font-weight:700;">LOST ITEM REPORTS</div>
+      <div style="font-size:2.2rem; font-weight:800; color:#ef4444; margin-top:0.25rem;">{{ stats.total_lost }}</div>
+      <div style="font-size:0.75rem; color:#64748b;">Active missing cases</div>
+    </div>
+    <div class="dash-stat">
+      <div style="font-size:0.85rem; color:#64748b; font-weight:700;">FOUND ITEM REPORTS</div>
+      <div style="font-size:2.2rem; font-weight:800; color:#0284c7; margin-top:0.25rem;">{{ stats.total_found }}</div>
+      <div style="font-size:0.75rem; color:#64748b;">In campus custody</div>
+    </div>
+    <div class="dash-stat">
+      <div style="font-size:0.85rem; color:#64748b; font-weight:700;">SUCCESSFUL RETURNS</div>
+      <div style="font-size:2.2rem; font-weight:800; color:#10b981; margin-top:0.25rem;">{{ stats.total_returned }}</div>
+      <div style="font-size:0.75rem; color:#10b981;">{{ stats.recovery_rate }}% recovery rate</div>
+    </div>
+    <div class="dash-stat">
+      <div style="font-size:0.85rem; color:#64748b; font-weight:700;">PENDING CLAIMS</div>
+      <div style="font-size:2.2rem; font-weight:800; color:#f59e0b; margin-top:0.25rem;">{{ stats.pending_claims }}</div>
+      <div style="font-size:0.75rem; color:#b45309;">Requires verification</div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: CLAIMS VERIFICATION CENTER -->
+  <div style="margin-bottom:3.5rem;">
+    <div class="section-header">
+      <div>
+        <h2 style="font-size:1.5rem; font-weight:800; color:var(--navy-primary);">
+          🛡️ Ownership Claims Verification Desk
+        </h2>
+        <p style="font-size:0.9rem; color:var(--text-muted);">
+          Examine submitted proof of ownership before authorizing physical handover
+        </p>
+      </div>
+    </div>
+
+    {% if all_claims %}
+      <div style="overflow-x:auto;">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Item</th>
+              <th>Claimant</th>
+              <th>Submitted Proof</th>
+              <th>Proof Doc</th>
+              <th>Status</th>
+              <th>Admin Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for claim in all_claims %}
+              <tr>
+                <td>#{{ claim.id }}</td>
+                <td>
+                  <strong>{{ claim.item_title }}</strong>
+                  <div style="font-size:0.75rem; color:#64748b;">📍 {{ claim.item_location }}</div>
+                </td>
+                <td>
+                  <strong>{{ claim.claimant_name }}</strong>
+                  <div style="font-size:0.8rem; color:#64748b;">{{ claim.claimant_email }}</div>
+                  <div style="font-size:0.8rem; color:#0284c7;">📞 {{ claim.claimant_phone }}</div>
+                </td>
+                <td style="max-width:260px; font-size:0.85rem;">
+                  {{ claim.proof_description }}
+                </td>
+                <td>
+                  {% if claim.proof_image_url %}
+                    <a href="{{ claim.proof_image_url }}" target="_blank" style="color:#0284c7; font-weight:700; font-size:0.85rem;">
+                      🖼️ View Attachment
+                    </a>
+                  {% else %}
+                    <span style="color:#94a3b8; font-size:0.85rem;">None</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if claim.status == 'pending' %}
+                    <span class="badge" style="background:#fef3c7; color:#92400e;">PENDING</span>
+                  {% elif claim.status == 'approved' %}
+                    <span class="badge" style="background:#dbeafe; color:#1e40af;">APPROVED</span>
+                  {% elif claim.status == 'completed' %}
+                    <span class="badge" style="background:#dcfce7; color:#15803d;">COMPLETED</span>
+                  {% else %}
+                    <span class="badge" style="background:#fee2e2; color:#991b1b;">REJECTED</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <form action="{{ url_for('admin_claim_action', claim_id=claim.id) }}" method="POST" style="display:flex; flex-direction:column; gap:0.4rem;">
+                    <input type="text" name="admin_notes" placeholder="Admin note..." value="{{ claim.admin_notes or '' }}" class="form-control" style="font-size:0.8rem; padding:0.3rem 0.6rem;">
+                    <div style="display:flex; gap:0.3rem;">
+                      {% if claim.status != 'approved' and claim.status != 'completed' %}
+                        <button type="submit" name="action" value="approve" class="btn btn-sm" style="background:#dbeafe; color:#1e40af; padding:0.3rem 0.6rem;">
+                          Approve
+                        </button>
+                      {% endif %}
+                      {% if claim.status != 'completed' %}
+                        <button type="submit" name="action" value="complete" class="btn btn-sm" style="background:#dcfce7; color:#15803d; padding:0.3rem 0.6rem;">
+                          ✓ Returned
+                        </button>
+                      {% endif %}
+                      {% if claim.status != 'rejected' and claim.status != 'completed' %}
+                        <button type="submit" name="action" value="reject" class="btn btn-sm" style="background:#fee2e2; color:#991b1b; padding:0.3rem 0.6rem;">
+                          Reject
+                        </button>
+                      {% endif %}
+                    </div>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div style="background:#ffffff; border:1px solid var(--border-light); padding:2rem; text-align:center; color:#64748b;">
+        No pending claims submitted.
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- SECTION 2: LISTINGS MANAGEMENT -->
+  <div style="margin-bottom:3.5rem;">
+    <div class="section-header">
+      <div>
+        <h2 style="font-size:1.5rem; font-weight:800; color:var(--navy-primary);">
+          📦 Manage Campus Listings
+        </h2>
+        <p style="font-size:0.9rem; color:var(--text-muted);">
+          Review, update status, or remove fake/duplicate items from the database
+        </p>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Type</th>
+            <th>Item Details</th>
+            <th>Category</th>
+            <th>Location</th>
+            <th>Reporter</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in all_items %}
+            <tr>
+              <td>#{{ item.id }}</td>
+              <td>
+                <span class="badge {% if item.type == 'lost' %}badge-lost{% else %}badge-found{% endif %}">
+                  {{ item.type.upper() }}
+                </span>
+              </td>
+              <td>
+                <div style="display:flex; align-items:center; gap:0.6rem;">
+                  <img src="{{ item.image_url }}" alt="" style="width:36px; height:36px; border-radius:6px; object-fit:cover;">
+                  <div>
+                    <strong style="color:var(--navy-primary); font-size:0.9rem;">{{ item.title }}</strong>
+                    <div style="font-size:0.75rem; color:#64748b;">Reported {{ item.date_lost_found }}</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge badge-category">{{ item.category }}</span></td>
+              <td style="font-size:0.85rem;">{{ item.location }}</td>
+              <td>
+                <div style="font-size:0.85rem;">{{ item.reporter_name }}</div>
+                <div style="font-size:0.75rem; color:#64748b;">{{ item.reporter_email }}</div>
+              </td>
+              <td>
+                <span class="badge badge-status-{{ item.status }}">{{ item.status }}</span>
+              </td>
+              <td>
+                <div style="display:flex; gap:0.4rem; align-items:center;">
+                  <a href="{{ url_for('item_detail', item_id=item.id) }}" class="btn btn-secondary btn-sm" style="padding:0.3rem 0.6rem;">
+                    View
+                  </a>
+                  <!-- Delete item form -->
+                  <form action="{{ url_for('admin_delete_item', item_id=item.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to remove item #{{ item.id }} from the campus database?');">
+                    <button type="submit" class="btn btn-sm btn-danger" style="padding:0.3rem 0.6rem;" title="Delete fake or duplicate listing">
+                      🗑️
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 3: REGISTERED USERS -->
+  <div style="margin-bottom:3.5rem;">
+    <div class="section-header">
+      <div>
+        <h2 style="font-size:1.5rem; font-weight:800; color:var(--navy-primary);">
+          👥 Registered University Accounts
+        </h2>
+        <p style="font-size:0.9rem; color:var(--text-muted);">
+          Verified student, faculty, and administrative profiles
+        </p>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>User ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Roll / Emp ID</th>
+            <th>Department / School</th>
+            <th>Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in all_users %}
+            <tr>
+              <td>#{{ u.id }}</td>
+              <td><strong>{{ u.name }}</strong></td>
+              <td>{{ u.email }}</td>
+              <td>{{ u.phone or 'N/A' }}</td>
+              <td><code>{{ u.roll_number or 'N/A' }}</code></td>
+              <td style="font-size:0.85rem; color:#475569;">{{ u.department or 'General' }}</td>
+              <td>
+                <span class="badge" style="background:{% if u.role == 'admin' %}#fef3c7; color:#92400e{% else %}#e0f2fe; color:#0369a1{% endif %};">
+                  {{ u.role.upper() }}
+                </span>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 4: SECURITY AUDIT TRAIL -->
+  <div>
+    <div class="section-header">
+      <div>
+        <h2 style="font-size:1.5rem; font-weight:800; color:var(--navy-primary);">
+          📜 Campus Activity &amp; Audit Logs
+        </h2>
+        <p style="font-size:0.9rem; color:var(--text-muted);">
+          System events, claim submissions, and administrative status modifications
+        </p>
+      </div>
+    </div>
+
+    <div style="background:#ffffff; border:1px solid var(--border-light); border-radius:var(--radius-md); padding:1.5rem; max-height:340px; overflow-y:auto; font-family:monospace; font-size:0.85rem;">
+      {% for log in audit_logs %}
+        <div style="padding:0.4rem 0; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; gap:1rem;">
+          <div>
+            <span style="color:#0284c7; font-weight:bold;">[{{ log.action }}]</span>
+            <span style="color:#334155;">{{ log.details }}</span>
+            {% if log.user_name %}
+              <span style="color:#94a3b8;">(by {{ log.user_name }})</span>
+            {% endif %}
+          </div>
+          <span style="color:#94a3b8; white-space:nowrap;">{{ log.created_at }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
