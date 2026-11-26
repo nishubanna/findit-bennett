@@ -447,6 +447,13 @@ def about_sdg():
     return render_template('about_sdg.html')
 
 
+@app.route('/report')
+def project_report():
+    """Academic Project Report for Web Development (2026FSWD100) Course Evaluation."""
+    stats = database.get_stats()
+    return render_template('project_report.html', stats=stats)
+
+
 # ==========================================
 # AUTHENTICATION ROUTES
 # ==========================================

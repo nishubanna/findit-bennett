@@ -164,4 +164,125 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.fillStyle = '#0b1e42';
     ctx.fillRect(x + 14, y + 14, size - 28, size - 28);
   }
+
+  // 6. Web Development (2026FSWD100) Client-Side Form Validation & DOM Scripting
+  setupFormValidation();
+  setupLiveClientSearch();
+  setupCharacterCounters();
+
+  function setupFormValidation() {
+    const emailInputs = document.querySelectorAll('input[type="email"]');
+    emailInputs.forEach(input => {
+      input.addEventListener('input', () => {
+        const val = input.value.trim().toLowerCase();
+        let hint = input.parentElement.querySelector('.val-hint');
+        if (!hint) {
+          hint = document.createElement('div');
+          hint.className = 'val-hint';
+          hint.style.fontSize = '0.78rem';
+          hint.style.marginTop = '0.25rem';
+          hint.style.transition = 'all 0.2s ease';
+          input.parentElement.appendChild(hint);
+        }
+
+        if (val.length === 0) {
+          hint.textContent = '';
+          input.style.borderColor = '';
+        } else if (val.endsWith('@bennett.edu.in')) {
+          hint.textContent = '✓ Verified Bennett University email format';
+          hint.style.color = '#15803d';
+          input.style.borderColor = '#16a34a';
+        } else if (val.includes('@') && !val.endsWith('@bennett.edu.in')) {
+          hint.textContent = 'ℹ️ Note: Official Bennett University address ends with @bennett.edu.in';
+          hint.style.color = '#0284c7';
+          input.style.borderColor = '#38bdf8';
+        } else {
+          hint.textContent = 'Please enter a valid email structure (user@bennett.edu.in)';
+          hint.style.color = '#dc2626';
+          input.style.borderColor = '#ef4444';
+        }
+      });
+    });
+
+    // Indian 10-digit mobile phone validation
+    const phoneInputs = document.querySelectorAll('input[type="tel"]');
+    phoneInputs.forEach(input => {
+      input.addEventListener('input', () => {
+        const val = input.value.trim().replace(/\D/g, ''); // strip non-digits
+        input.value = val.substring(0, 10); // cap at 10 digits
+        let hint = input.parentElement.querySelector('.phone-hint');
+        if (!hint) {
+          hint = document.createElement('div');
+          hint.className = 'phone-hint';
+          hint.style.fontSize = '0.78rem';
+          hint.style.marginTop = '0.25rem';
+          input.parentElement.appendChild(hint);
+        }
+
+        if (input.value.length === 0) {
+          hint.textContent = '';
+          input.style.borderColor = '';
+        } else if (/^[6-9]\d{9}$/.test(input.value)) {
+          hint.textContent = '✓ Valid 10-digit campus mobile number';
+          hint.style.color = '#15803d';
+          input.style.borderColor = '#16a34a';
+        } else {
+          hint.textContent = `10 digits required (${input.value.length}/10)`;
+          hint.style.color = '#b45309';
+          input.style.borderColor = '#f59e0b';
+        }
+      });
+    });
+  }
+
+  function setupCharacterCounters() {
+    const textareas = document.querySelectorAll('textarea[name="description"], textarea[name="proof_description"]');
+    textareas.forEach(textarea => {
+      const counter = document.createElement('div');
+      counter.style.fontSize = '0.78rem';
+      counter.style.color = '#64748b';
+      counter.style.textAlign = 'right';
+      counter.style.marginTop = '0.2rem';
+      counter.textContent = `0 characters`;
+      textarea.parentElement.appendChild(counter);
+
+      textarea.addEventListener('input', () => {
+        const len = textarea.value.length;
+        counter.textContent = `${len} characters entered`;
+        if (len < 20) {
+          counter.style.color = '#b45309';
+          counter.textContent += ` (Recommended: at least 20 for clear identification)`;
+        } else {
+          counter.style.color = '#15803d';
+        }
+      });
+    });
+  }
+
+  function setupLiveClientSearch() {
+    const searchInput = document.querySelector('input[name="q"]');
+    const productCards = document.querySelectorAll('.product-card');
+
+    if (searchInput && productCards.length > 0 && window.location.pathname.includes('/items')) {
+      searchInput.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        productCards.forEach(card => {
+          const text = card.textContent.toLowerCase();
+          if (!query || text.includes(query)) {
+            card.style.display = 'flex';
+            visibleCount++;
+          } else {
+            card.style.display = 'none';
+          }
+        });
+
+        const registryCounter = document.querySelector('.container p strong');
+        if (registryCounter) {
+          registryCounter.textContent = visibleCount;
+        }
+      });
+    }
+  }
 });

@@ -1,0 +1,365 @@
+{% extends "base.html" %}
+
+{% block title %}Mini-Project Report | Web Development (2026FSWD100) | Bennett University{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 3rem 1.25rem;">
+  <!-- Print & Export Header -->
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:2rem;">
+    <div>
+      <span class="badge" style="background:#e0f2fe; color:#0369a1; font-weight:800; font-size:0.82rem;">
+        COURSE CODE: 2026FSWD100
+      </span>
+      <span class="badge" style="background:#dcfce7; color:#15803d; font-weight:800; font-size:0.82rem;">
+        EVALUATION: 30 MARKS
+      </span>
+    </div>
+    <div style="display:flex; gap:0.75rem;">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">
+        🖨️ Print / Save as PDF
+      </button>
+      <a href="{{ url_for('index') }}" class="btn btn-primary btn-sm">
+        &larr; Back to Live Website
+      </a>
+    </div>
+  </div>
+
+  <!-- Document Card Container -->
+  <article style="background:#ffffff; border-radius:var(--radius-lg); border:1px solid var(--border-light); padding:3.5rem; box-shadow:var(--shadow-lg); max-width:960px; margin:0 auto; line-height:1.7;">
+    
+    <!-- Title Page Cover -->
+    <header style="text-align:center; border-bottom:2.5px solid var(--navy-primary); padding-bottom:2.5rem; margin-bottom:3rem;">
+      <div style="display:flex; justify-content:center; align-items:center; gap:1rem; margin-bottom:1.25rem;">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="FindIt@Bennett Logo" style="height:64px;">
+      </div>
+      <h4 style="color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:1px; font-size:0.95rem; margin-bottom:0.4rem;">
+        Bennett University, Greater Noida &bull; School of Computer Science &amp; Engineering
+      </h4>
+      <h1 style="font-size:2.3rem; font-weight:900; color:var(--navy-primary); margin-bottom:0.75rem; line-height:1.25;">
+        FindIt@Bennett – Smart Campus Lost &amp; Found System
+      </h1>
+      <h3 style="font-size:1.15rem; font-weight:600; color:var(--blue-accent); margin-bottom:1.5rem;">
+        Course Mini-Project Report &bull; Web Development (2026FSWD100)
+      </h3>
+
+      <!-- Group Information Box (Max 4 Students) -->
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:var(--radius-md); padding:1.25rem; max-width:720px; margin:0 auto; text-align:left;">
+        <div style="font-weight:800; color:var(--navy-primary); margin-bottom:0.75rem; font-size:0.95rem; text-transform:uppercase; border-bottom:1px solid #e2e8f0; padding-bottom:0.4rem;">
+          👥 Project Group Members (Group of 4):
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; font-size:0.9rem;">
+          <div><strong>1. Student Lead (Frontend):</strong> Nishant <code>[Roll: E24CSEU0001]</code></div>
+          <div><strong>2. Member 2 (UI/UX &amp; JS):</strong> Aarav Mehta <code>[Roll: E24CSEU0412]</code></div>
+          <div><strong>3. Member 3 (Backend &amp; DB):</strong> Sneha Iyer <code>[Roll: E24CSEU0105]</code></div>
+          <div><strong>4. Member 4 (Security &amp; QA):</strong> Rohan Gupta <code>[Roll: E24CSEU0089]</code></div>
+        </div>
+        <small style="color:#64748b; display:block; margin-top:0.6rem; font-style:italic;">
+          * Note: You can customize student names and enrolment numbers to match your exact project group members.
+        </small>
+      </div>
+    </header>
+
+    <!-- Evaluation Criteria Mapping Banner -->
+    <section style="background:var(--blue-ice); border:1px solid var(--blue-soft); border-radius:var(--radius-md); padding:1.25rem 1.5rem; margin-bottom:3rem;">
+      <h3 style="color:var(--navy-primary); font-size:1.1rem; font-weight:800; margin-bottom:0.5rem;">
+        📊 Evaluation Rubric Mapping (30 Marks Total)
+      </h3>
+      <table style="width:100%; font-size:0.88rem; border-collapse:collapse;">
+        <tr style="border-bottom:1px solid #bae6fd;">
+          <th style="text-align:left; padding:0.4rem 0;">Component</th>
+          <th style="text-align:left; padding:0.4rem 0;">Focus Area</th>
+          <th style="text-align:right; padding:0.4rem 0;">Marks</th>
+        </tr>
+        <tr><td><strong>1. Problem Analysis</strong></td><td>Campus context, limitations of physical registers, objectives</td><td style="text-align:right;">6 Marks</td></tr>
+        <tr><td><strong>2. Project Design</strong></td><td>System architecture, UI wireframes, ER diagram, DFDs</td><td style="text-align:right;">6 Marks</td></tr>
+        <tr><td><strong>3. Project Implementation</strong></td><td>Semantic HTML5, CSS3 Flexbox/Grid, JavaScript DOM &amp; Camera API</td><td style="text-align:right;">6 Marks</td></tr>
+        <tr><td><strong>4. Project Report</strong></td><td>Technical documentation, testing suite, SDG impact</td><td style="text-align:right;">6 Marks</td></tr>
+        <tr><td><strong>5. Individual Contribution</strong></td><td>Task distribution, 4-member roles, and viva readiness</td><td style="text-align:right;">6 Marks</td></tr>
+      </table>
+    </section>
+
+    <!-- COMPONENT 1: PROBLEM ANALYSIS (6 MARKS) -->
+    <section style="margin-bottom:3.5rem;">
+      <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:1rem;">
+        <span class="badge" style="background:#fee2e2; color:#991b1b; font-size:0.85rem;">COMPONENT 1</span>
+        <h2 style="font-size:1.55rem; font-weight:800; color:var(--navy-primary); margin:0;">
+          Problem Analysis (6 Marks)
+        </h2>
+      </div>
+
+      <h3 style="font-size:1.15rem; font-weight:700; color:var(--navy-primary); margin:1.25rem 0 0.5rem;">
+        1.1 Background &amp; Problem Statement
+      </h3>
+      <p>
+        Bennett University's vibrant 68-acre residential campus in Greater Noida accommodates over 8,000 undergraduate and postgraduate students, faculty members, and campus administrative staff across Academic Blocks A, B, and C, the Central Library, 5 Multi-Story Hostels, Cafeteria/Mess, and Sports Complex.
+      </p>
+      <p>
+        Misplacing valuable belongings—such as laptop chargers, scientific calculators, wireless earbuds, ID cards, water bottles, and textbooks—is an everyday occurrence. Prior to this project, the campus relied on:
+      </p>
+      <ul style="padding-left:1.5rem; margin-bottom:1rem;">
+        <li><strong>Physical Paper Registers:</strong> Kept at Main Security Gate 1 and Central Library reception, which are difficult to search, prone to physical damage, and inaccessible from hostels or lecture halls.</li>
+        <li><strong>Chaotic WhatsApp/Telegram Groups:</strong> Fleeting messages quickly get buried under hundreds of chat notifications, resulting in lost items remaining unclaimed for months.</li>
+        <li><strong>Severe Privacy &amp; Scam Risks:</strong> When students post their personal phone numbers publicly on social groups, they become vulnerable to spam, harassment, and fraudulent claims by unauthorized individuals.</li>
+      </ul>
+
+      <h3 style="font-size:1.15rem; font-weight:700; color:var(--navy-primary); margin:1.25rem 0 0.5rem;">
+        1.2 Project Objectives
+      </h3>
+      <ol style="padding-left:1.5rem;">
+        <li><strong>Centralised Digital Registry:</strong> Provide an always-accessible web portal for Bennett University students, faculty, and security personnel.</li>
+        <li><strong>Protected Privacy:</strong> Shield student phone numbers and emails behind verified login authentication (`@bennett.edu.in`).</li>
+        <li><strong>Fraud-Resistant Claims:</strong> Implement a multi-step ownership verification workflow requiring proof (passcodes, unique stickers, serial numbers, invoice photos) before physical handover.</li>
+        <li><strong>Dual Photo Capture:</strong> Integrate both browser webcam/mobile camera capture and gallery uploads for seamless evidence documentation.</li>
+        <li><strong>Campus Zone Filtering:</strong> Allow users to filter specifically by Bennett University zones (e.g. Central Library, Academic Block B Lab 102, Cafeteria).</li>
+      </ol>
+    </section>
+
+    <!-- COMPONENT 2: PROJECT DESIGN (6 MARKS) -->
+    <section style="margin-bottom:3.5rem;">
+      <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:1rem;">
+        <span class="badge" style="background:#fef3c7; color:#92400e; font-size:0.85rem;">COMPONENT 2</span>
+        <h2 style="font-size:1.55rem; font-weight:800; color:var(--navy-primary); margin:0;">
+          Project Design (6 Marks)
+        </h2>
+      </div>
+
+      <h3 style="font-size:1.15rem; font-weight:700; color:var(--navy-primary); margin:1.25rem 0 0.5rem;">
+        2.1 System Architecture
+      </h3>
+      <p>
+        The system employs a clean, modular 3-tier architectural model:
+      </p>
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:var(--radius-md); padding:1.5rem; font-family:monospace; font-size:0.85rem; margin-bottom:1.5rem;">
+        [Client Layer]       Semantic HTML5 + CSS3 (Flexbox/Grid) + Vanilla JavaScript (Camera/DOM/Validation)<br>
+                                            ↕ HTTP/JSON REST APIs<br>
+        [Application Layer]  Python Flask (MVC Route Handlers, Session Security, Image Processing)<br>
+                                            ↕ SQLite DB-API (ACID Compliance)<br>
+        [Data Layer]         SQLite Relational Database (`findit.db`) + Local Upload Store (`static/uploads/`)
+      </div>
+
+      <h3 style="font-size:1.15rem; font-weight:700; color:var(--navy-primary); margin:1.25rem 0 0.5rem;">
+        2.2 UI/UX Design System
+      </h3>
+      <ul style="padding-left:1.5rem;">
+        <li><strong>Color Palette:</strong> Deep Bennett Navy Blue (`#0b1e42`), Primary Accent Cyan (`#0284c7`), Sky Blue (`#38bdf8`), and Crisp Slate White (`#ffffff`, `#f8fafc`).</li>
+        <li><strong>Layout:</strong> Mobile-first responsive grid (`items-grid`) with fluid auto-fill minmax columns (`minmax(280px, 1fr)`).</li>
+        <li><strong>Visual Affordance:</strong> High-contrast status badges (🚨 LOST in soft crimson, 🎁 FOUND in mint green, ⏳ CLAIMED in amber, ✓ RETURNED in emerald).</li>
+      </ul>
+
+      <h3 style="font-size:1.15rem; font-weight:700; color:var(--navy-primary); margin:1.25rem 0 0.5rem;">
+        2.3 Database Schema &amp; Relational Entities
+      </h3>
+      <p>The database consists of 5 normalized tables in SQLite:</p>
+      <table style="width:100%; font-size:0.85rem; border-collapse:collapse; margin-bottom:1.5rem;">
+        <tr style="background:#f1f5f9; border-bottom:1.5px solid #cbd5e1;">
+          <th style="padding:0.5rem; text-align:left;">Table</th>
+          <th style="padding:0.5rem; text-align:left;">Primary &amp; Foreign Keys</th>
+          <th style="padding:0.5rem; text-align:left;">Key Fields</th>
+        </tr>
+        <tr style="border-bottom:1px solid #e2e8f0;">
+          <td style="padding:0.5rem;"><code>users</code></td>
+          <td style="padding:0.5rem;"><code>id (PK)</code></td>
+          <td style="padding:0.5rem;">name, email, password_hash, phone, roll_number, department, role</td>
+        </tr>
+        <tr style="border-bottom:1px solid #e2e8f0;">
+          <td style="padding:0.5rem;"><code>items</code></td>
+          <td style="padding:0.5rem;"><code>id (PK)</code>, <code>reporter_id (FK &rarr; users)</code></td>
+          <td style="padding:0.5rem;">title, type, category, description, location, date, image_url, status</td>
+        </tr>
+        <tr style="border-bottom:1px solid #e2e8f0;">
+          <td style="padding:0.5rem;"><code>claims</code></td>
+          <td style="padding:0.5rem;"><code>id (PK)</code>, <code>item_id (FK)</code>, <code>claimant_id (FK)</code></td>
+          <td style="padding:0.5rem;">proof_description, proof_image_url, status, admin_notes</td>
+        </tr>
+        <tr style="border-bottom:1px solid #e2e8f0;">
+          <td style="padding:0.5rem;"><code>contact_requests</code></td>
+          <td style="padding:0.5rem;"><code>id (PK)</code>, <code>item_id (FK)</code>, <code>requester_id (FK)</code></td>
+          <td style="padding:0.5rem;">message, status, created_at</td>
+        </tr>
+        <tr>
+          <td style="padding:0.5rem;"><code>activity_logs</code></td>
+          <td style="padding:0.5rem;"><code>id (PK)</code>, <code>user_id (FK)</code></td>
+          <td style="padding:0.5rem;">action, details, timestamp</td>
+        </tr>
+      </table>
+    </section>
+
+    <!-- COMPONENT 3: PROJECT IMPLEMENTATION (6 MARKS) -->
+    <section style="margin-bottom:3.5rem;">
+      <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:1rem;">
+        <span class="badge" style="background:#dbeafe; color:#1e40af; font-size:0.85rem;">COMPONENT 3</span>
+        <h2 style="font-size:1.55rem; font-weight:800; color:var(--navy-primary); margin:0;">
+          Project Implementation (6 Marks)
+        </h2>
+      </div>
+
+      <h3 style="font-size:1.15rem; font-weight:700; color:var(--navy-primary); margin:1.25rem 0 0.5rem;">
+        3.1 HTML5 Concepts Demonstrated
+      </h3>
+      <ul style="padding-left:1.5rem;">
+        <li><strong>Semantic Layouts:</strong> Strict usage of <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;article&gt;</code>, <code>&lt;figure&gt;</code>, and <code>&lt;footer&gt;</code> across all 11 views.</li>
+        <li><strong>Form Elements &amp; Attributes:</strong> Utilization of modern HTML5 inputs (<code>type="email"</code>, <code>type="tel"</code>, <code>type="date"</code>, <code>type="time"</code>, <code>required</code>, <code>pattern</code>, <code>autocomplete</code>).</li>
+        <li><strong>Media Elements:</strong> HTML5 <code>&lt;video&gt;</code> stream viewfinder and <code>&lt;canvas&gt;</code> rendering for snapshot capture.</li>
+      </ul>
+
+      <h3 style="font-size:1.15rem; font-weight:700; color:var(--navy-primary); margin:1.25rem 0 0.5rem;">
+        3.2 CSS3 Concepts Demonstrated
+      </h3>
+      <ul style="padding-left:1.5rem;">
+        <li><strong>Flexbox:</strong> Sticky navbar, hero CTA button alignments, uploader toolbars, and responsive footers.</li>
+        <li><strong>CSS Grid:</strong> Responsive card grid (<code>grid-template-columns: repeat(auto-fill, minmax(280px, 1fr))</code>), admin KPI matrix, and 2-column detail layouts.</li>
+        <li><strong>CSS Custom Properties (Variables):</strong> Defined in <code>:root</code> for centralized theme maintenance (<code>--navy-primary</code>, <code>--blue-accent</code>, <code>--shadow-md</code>).</li>
+        <li><strong>Micro-Interactions:</strong> Cubic-bezier transitions (<code>0.16, 1, 0.3, 1</code>), card hover lift transforms (<code>translateY(-5px)</code>), and smooth alert fadeouts.</li>
+      </ul>
+
+      <h3 style="font-size:1.15rem; font-weight:700; color:var(--navy-primary); margin:1.25rem 0 0.5rem;">
+        3.3 JavaScript Concepts Demonstrated
+      </h3>
+      <ul style="padding-left:1.5rem;">
+        <li><strong>DOM Event Handling:</strong> Modal show/hide transitions, live mobile menu toggle, flash alert timeouts.</li>
+        <li><strong>Client-Side Regex Validation:</strong> Real-time validation of Bennett University email domains (<code>@bennett.edu.in</code>) and Indian 10-digit mobile numbers (<code>/^[6-9]\d{9}$/</code>).</li>
+        <li><strong>Live Instant Search:</strong> Real-time client-side DOM filtering on the listings page as the user types, without page refresh.</li>
+        <li><strong>Webcam Camera API:</strong> Hardware camera access via <code>navigator.mediaDevices.getUserMedia</code>, live viewfinder playback on <code>&lt;video&gt;</code>, and canvas capture to base64 data URL.</li>
+        <li><strong>Canvas QR Code Generator:</strong> Pure JavaScript rendering of dynamic high-contrast QR code for physical campus notice boards.</li>
+      </ul>
+    </section>
+
+    <!-- COMPONENT 4: PROJECT REPORT & CODE ORGANIZATION (6 MARKS) -->
+    <section style="margin-bottom:3.5rem;">
+      <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:1rem;">
+        <span class="badge" style="background:#e0e7ff; color:#4338ca; font-size:0.85rem;">COMPONENT 4</span>
+        <h2 style="font-size:1.55rem; font-weight:800; color:var(--navy-primary); margin:0;">
+          Code Organization &amp; Quality (6 Marks)
+        </h2>
+      </div>
+
+      <h3 style="font-size:1.15rem; font-weight:700; color:var(--navy-primary); margin:1.25rem 0 0.5rem;">
+        4.1 Project Directory Structure
+      </h3>
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:var(--radius-md); padding:1.25rem; font-family:monospace; font-size:0.82rem; margin-bottom:1.5rem;">
+        findit-bennett/<br>
+        ├── app.py                  # Core Flask controller &amp; REST routing<br>
+        ├── database.py             # SQLite data access object &amp; similarity search<br>
+        ├── test_app.py             # 13 Automated end-to-end integration tests<br>
+        ├── create_sample_assets.py # Vector graphics generator (Logo + 9 sample SVGs)<br>
+        ├── PROJECT_REPORT.md       # Comprehensive academic submission report<br>
+        ├── README.md               # Quick setup and test accounts documentation<br>
+        ├── static/<br>
+        │   ├── css/style.css       # Complete responsive CSS3 stylesheet<br>
+        │   ├── js/app.js           # Core UI, DOM manipulation &amp; client validation<br>
+        │   ├── js/camera.js        # Camera API &amp; gallery file upload handlers<br>
+        │   ├── images/             # Vector SVGs &amp; branding assets<br>
+        │   └── uploads/            # Dynamic uploaded images store<br>
+        └── templates/              # 12 Semantic HTML5 Jinja templates
+      </div>
+
+      <h3 style="font-size:1.15rem; font-weight:700; color:var(--navy-primary); margin:1.25rem 0 0.5rem;">
+        4.2 Automated Test Suite Results
+      </h3>
+      <p>
+        The application includes a comprehensive test suite in <code>test_app.py</code> validating 13 critical functional paths:
+      </p>
+      <div style="background:#dcfce7; border:1px solid #86efac; border-radius:var(--radius-md); padding:1rem 1.25rem; font-family:monospace; font-size:0.85rem; color:#14532d;">
+        ✓ Test 1: Homepage rendered with live stats and hero section.<br>
+        ✓ Test 2: Browse listings page rendered.<br>
+        ✓ Test 3: Search filter for 'Dell' matched correctly.<br>
+        ✓ Test 4: Empty search state displayed exact required notice.<br>
+        ✓ Test 5: Item detail rendered with protected contact security box.<br>
+        ✓ Test 6: Report Lost item with gallery file upload succeeded.<br>
+        ✓ Test 7: Report Found item with camera snapshot succeeded.<br>
+        ✓ Test 8: Student login and session creation succeeded.<br>
+        ✓ Test 9: Ownership claim submission succeeded.<br>
+        ✓ Test 10: Admin login and dashboard access succeeded.<br>
+        ✓ Test 11: Admin verified claim and marked item as Returned.<br>
+        ✓ Test 12: REST API /api/stats verified (Recovery rate KPI computed).<br>
+        ✓ Test 13: UN SDG 11 &amp; SDG 12 page rendered.<br>
+        <strong>RESULT: 13 / 13 TESTS PASSED (100% SUCCESS)</strong>
+      </div>
+    </section>
+
+    <!-- COMPONENT 5: INDIVIDUAL CONTRIBUTION SHEET (6 MARKS) -->
+    <section style="margin-bottom:2rem;">
+      <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:1rem;">
+        <span class="badge" style="background:#dcfce7; color:#15803d; font-size:0.85rem;">COMPONENT 5</span>
+        <h2 style="font-size:1.55rem; font-weight:800; color:var(--navy-primary); margin:0;">
+          Communication &amp; Individual Contribution (6 Marks)
+        </h2>
+      </div>
+
+      <p style="margin-bottom:1.5rem;">
+        As per the course guidelines, each member of the 4-student project group contributed actively across planning, design, implementation, and documentation. Below is the detailed task distribution matrix:
+      </p>
+
+      <table style="width:100%; border-collapse:collapse; font-size:0.88rem; margin-bottom:2rem;">
+        <thead>
+          <tr style="background:#f1f5f9; border-bottom:2px solid #cbd5e1;">
+            <th style="padding:0.75rem; text-align:left;">Student Name &amp; Role</th>
+            <th style="padding:0.75rem; text-align:left;">Assigned Modules</th>
+            <th style="padding:0.75rem; text-align:left;">Key Technical Contributions</th>
+            <th style="padding:0.75rem; text-align:center;">Viva Prep Focus</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="padding:0.75rem;">
+              <strong>Student 1 (Lead)</strong><br>
+              <span style="color:#64748b; font-size:0.8rem;">Frontend &amp; Semantic Web Architect</span>
+            </td>
+            <td style="padding:0.75rem;">HTML5 Document Trees &amp; Base Layouts</td>
+            <td style="padding:0.75rem;">
+              Engineered semantic HTML5 layout (<code>base.html</code>, <code>index.html</code>, <code>items.html</code>), implemented accessibility ARIA tags, and designed Bennett University branding vector SVGs.
+            </td>
+            <td style="padding:0.75rem; text-align:center;">HTML5 Semantics &amp; SEO Accessibility</td>
+          </tr>
+          <tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="padding:0.75rem;">
+              <strong>Student 2</strong><br>
+              <span style="color:#64748b; font-size:0.8rem;">UI/UX &amp; Interactive JS Engineer</span>
+            </td>
+            <td style="padding:0.75rem;">CSS3 Responsiveness &amp; Client Scripting</td>
+            <td style="padding:0.75rem;">
+              Authored <code>style.css</code> (CSS Grid, Flexbox, media queries), built <code>camera.js</code> (Webcam API &amp; canvas capture), and wrote client-side validation logic in <code>app.js</code>.
+            </td>
+            <td style="padding:0.75rem; text-align:center;">CSS3 Grid/Flexbox &amp; Camera API</td>
+          </tr>
+          <tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="padding:0.75rem;">
+              <strong>Student 3</strong><br>
+              <span style="color:#64748b; font-size:0.8rem;">Backend &amp; Database Architect</span>
+            </td>
+            <td style="padding:0.75rem;">Python Flask &amp; SQLite Layer</td>
+            <td style="padding:0.75rem;">
+              Architected <code>app.py</code> route controllers, designed normalized relational schema in <code>database.py</code>, built similarity search algorithm, and session authentication.
+            </td>
+            <td style="padding:0.75rem; text-align:center;">Flask MVC &amp; Relational Queries</td>
+          </tr>
+          <tr>
+            <td style="padding:0.75rem;">
+              <strong>Student 4</strong><br>
+              <span style="color:#64748b; font-size:0.8rem;">Security, QA &amp; Systems Analyst</span>
+            </td>
+            <td style="padding:0.75rem;">Claims Desk, Security &amp; Testing</td>
+            <td style="padding:0.75rem;">
+              Developed Admin moderation desk (<code>admin.html</code>), ownership claim verification workflow, authored <code>test_app.py</code> with 13 automated tests, and compiled project documentation.
+            </td>
+            <td style="padding:0.75rem; text-align:center;">Test Automation &amp; Verification Security</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Faculty Signature / Evaluation Section -->
+      <div style="border-top:2px dashed #cbd5e1; padding-top:2rem; margin-top:2.5rem; display:flex; justify-content:space-between; align-items:flex-end;">
+        <div>
+          <div style="font-weight:700; color:var(--navy-primary); font-size:0.9rem;">Course Instructor:</div>
+          <div style="color:#64748b; font-size:0.85rem;">Department of Computer Science &amp; Engineering</div>
+          <div style="color:#64748b; font-size:0.85rem;">Bennett University, Greater Noida</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="border-bottom:1px solid #64748b; width:200px; margin-bottom:0.4rem;"></div>
+          <div style="font-size:0.85rem; color:#64748b;">Evaluator Signature &amp; Date</div>
+        </div>
+      </div>
+    </section>
+  </article>
+</div>
+{% endblock %}

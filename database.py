@@ -13,11 +13,12 @@ DB_PATH = os.path.join(os.path.dirname(__file__), 'data', 'findit.db')
 
 
 def get_db():
-    """Get a database connection with dict-like row factory."""
+    """Get a database connection with dict-like row factory and concurrency support."""
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=30.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA journal_mode = WAL")
     return conn
 
 

@@ -29,6 +29,12 @@
         <li><a href="{{ url_for('report_lost') }}" class="{% if request.endpoint == 'report_lost' %}active{% endif %}">Report Lost</a></li>
         <li><a href="{{ url_for('report_found') }}" class="{% if request.endpoint == 'report_found' %}active{% endif %}">Report Found</a></li>
         <li><a href="{{ url_for('about_sdg') }}" class="{% if request.endpoint == 'about_sdg' %}active{% endif %}">SDG Impact</a></li>
+        <li>
+          <a href="{{ url_for('project_report') }}" class="{% if request.endpoint == 'project_report' %}active{% endif %}" style="display:inline-flex; align-items:center; gap:0.35rem;">
+            <span>Project Report</span>
+            <span class="badge" style="background:#e0f2fe; color:#0369a1; font-size:0.65rem; padding:0.15rem 0.45rem;">2026FSWD100</span>
+          </a>
+        </li>
       </ul>
 
       <!-- Action Buttons & User Menu -->
@@ -120,7 +126,7 @@
             The official smart lost &amp; found recovery portal for Bennett University (Times of India Group), Greater Noida. Connecting students, faculty, and campus security for fast, responsible item recovery.
           </p>
           <div style="margin-top:1rem; display:flex; gap:0.5rem; align-items:center;">
-            <span class="badge" style="background:#1e3a8a; color:#38bdf8;">BU-TREP 2024</span>
+            <span class="badge" style="background:#1e3a8a; color:#38bdf8;">2026FSWD100</span>
             <span class="badge" style="background:#064e3b; color:#34d399;">SDG 11 &amp; 12</span>
           </div>
         </div>
@@ -131,6 +137,7 @@
             <li><a href="{{ url_for('browse_items') }}">Browse All Listings</a></li>
             <li><a href="{{ url_for('report_lost') }}">Report Lost Item</a></li>
             <li><a href="{{ url_for('report_found') }}">Report Found Item</a></li>
+            <li><a href="{{ url_for('project_report') }}" style="color:#38bdf8; font-weight:700;">Academic Project Report (Rubrics)</a></li>
             <li><a href="{{ url_for('about_sdg') }}">SDG 11 &amp; 12 Goals</a></li>
             <li><a href="{{ url_for('login_page') }}">Bennett Member Login</a></li>
           </ul>

@@ -151,8 +151,15 @@ def run_tests():
     assert b"Sustainable Cities &amp; Campus Communities" in res.data
     print("✓ Test 13 Passed: SDG 11 & SDG 12 page rendered.")
 
+    # Test 14: Web Development Course Mini-Project Report (2026FSWD100)
+    res = client.get('/report')
+    assert res.status_code == 200
+    assert b"2026FSWD100" in res.data
+    assert b"Problem Analysis" in res.data
+    print("✓ Test 14 Passed: Web Development (2026FSWD100) Academic Report page rendered.")
+
     print("\n========================================")
-    print("ALL 13 INTEGRATION TESTS PASSED PERFECTLY!")
+    print("ALL 14 INTEGRATION TESTS PASSED PERFECTLY!")
     print("========================================")
 
 if __name__ == '__main__':
